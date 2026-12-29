@@ -5,7 +5,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runMigrations } from '../../src/config/migrations';
 import { seedDatabase } from '../../src/scripts/seed';
-import { agent, closeDatabase, db, loadLegacyDatabase } from '../helpers';
+import { agent, closeDatabase, db, loadLegacyDatabase, resetDatabase } from '../helpers';
 
 const count = async (table: string) => (await db.one<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`))?.n ?? -1;
 const LEGACY_TABLES = ['users', 'projects', 'project_members', 'skills', 'member_skills', 'tasks', 'task_skills', 'task_dependencies', 'task_assignments', 'notifications', 'collaboration_history'];
@@ -79,5 +79,21 @@ describe('upgrade of a legacy database (original schema.sql + sample_data.sql)',
     expect(again.hashedLegacyPasswords).toBe(0);
     expect(await seedDatabase()).toBe(false);
     expect(await count('users')).toBe(before.users);
+  });
+});
+
+describe('demo data', () => {
+  beforeAll(() => resetDatabase({ seed: false }));
+  afterAll(() => closeDatabase());
+
+  it("counts every date from the application's today, not from the clock of the MySQL server", async () => {
+    expect(await seedDatabase(undefined, '2030-06-15')).toBe(true);
+    const project = await db.one<{ startDate: string; deadline: string }>('SELECT start_date AS startDate, deadline FROM projects WHERE project_id = 1');
+    expect(project).toEqual({ startDate: '2030-06-10', deadline: '2030-07-25' }); // 5 days ago, in 40 days
+    const tasks = await db.query<{ id: number; deadline: string }>('SELECT task_id AS id, deadline FROM tasks WHERE task_id IN (6, 7) ORDER BY task_id');
+    expect(tasks).toEqual([
+      { id: 6, deadline: '2030-06-23' }, // in 8 days
+      { id: 7, deadline: '2030-06-17' }, // in 2 days
+    ]);
   });
 });

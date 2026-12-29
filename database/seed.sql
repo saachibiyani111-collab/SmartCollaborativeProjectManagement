@@ -4,12 +4,17 @@
 -- * Based on the original sample_data.sql and the in-memory seed of the Java application
 --   (same people, skills, project, 8 tasks, dependencies and collaboration history).
 -- * Dates are relative to the day the seed runs, exactly like the desktop application did.
+--   That day is @today: "npm run db:seed" sets it to the application's date (APP_TIMEZONE), so
+--   "due in 2 days" in this file is "2 days left" in the app at any hour. Run by hand in a MySQL
+--   client, the file falls back to the date of the MySQL server.
 -- * There is NO TRUNCATE. The seed script refuses to run when the database already has users.
 -- * Demo accounts only. Passwords are stored as bcrypt hashes. Demo logins:
 --     admin / admin123      manager / manager123    aarav / aarav123    meera / meera123
 --     rohan / rohan123      vikram / vikram123      kabir / kabir123    ishita / ishita123
 --   Change or delete these accounts before any real use.
 -- ============================================================
+
+SET @today = CAST(COALESCE(@today, CURDATE()) AS DATE);
 
 -- 1. Users
 INSERT INTO users (user_id, username, password_hash, full_name, email, role, is_available, job_title, avatar_color, is_platform_admin) VALUES
@@ -57,9 +62,9 @@ INSERT INTO member_skills (user_id, skill_id, level, confidence) VALUES
 -- 5. Projects
 INSERT INTO projects (project_id, organization_id, workspace_id, name, description, start_date, deadline, status, manager_id, created_by) VALUES
 (1, 1, 1, 'Smart Campus Management System', 'A collaborative campus automation portal featuring attendance, gradebook, and facility reservations.',
-    CURDATE() - INTERVAL 5 DAY, CURDATE() + INTERVAL 40 DAY, 'IN_PROGRESS', 2, 2),
+    @today - INTERVAL 5 DAY, @today + INTERVAL 40 DAY, 'IN_PROGRESS', 2, 2),
 (2, 1, 2, 'Library Analytics Portal', 'Usage analytics and reading recommendations for the campus library.',
-    CURDATE() - INTERVAL 2 DAY, CURDATE() + INTERVAL 30 DAY, 'PLANNING', 7, 7);
+    @today - INTERVAL 2 DAY, @today + INTERVAL 30 DAY, 'PLANNING', 7, 7);
 
 INSERT INTO project_members (project_id, user_id, role) VALUES
 (1, 2, 'MANAGER'), (1, 3, 'CONTRIBUTOR'), (1, 4, 'CONTRIBUTOR'), (1, 5, 'CONTRIBUTOR'), (1, 6, 'CONTRIBUTOR'),
@@ -67,18 +72,18 @@ INSERT INTO project_members (project_id, user_id, role) VALUES
 
 -- 6. Tasks (project 1 = the original eight tasks)
 INSERT INTO tasks (task_id, project_id, title, description, priority, complexity, estimated_hours, progress, status, deadline, assigned_to_user_id, position, created_by, completed_at) VALUES
-(1, 1, 'Database Design', 'Design normalized relational schema and create initial tables', 'HIGH', 3, 20, 100, 'COMPLETED', CURDATE() + INTERVAL 5 DAY, 3, 1000, 2, NOW() - INTERVAL 1 DAY),
-(2, 1, 'Backend Development', 'Implement core service layer, DAO patterns, and business rules', 'HIGH', 4, 45, 35, 'IN_PROGRESS', CURDATE() + INTERVAL 10 DAY, 3, 2000, 2, NULL),
-(3, 1, 'Frontend UI Components', 'Design and implement user views, dashboards, and navigation', 'MEDIUM', 3, 30, 50, 'IN_PROGRESS', CURDATE() + INTERVAL 12 DAY, 4, 3000, 2, NULL),
-(4, 1, 'API Integration and Testing', 'Integrate frontend with backend APIs and run unit/integration tests', 'HIGH', 4, 35, 0, 'NOT_STARTED', CURDATE() + INTERVAL 15 DAY, NULL, 4000, 2, NULL),
-(5, 1, 'System Documentation', 'Prepare user manual, developer guide, and deployment manual', 'LOW', 2, 15, 0, 'NOT_STARTED', CURDATE() + INTERVAL 20 DAY, NULL, 5000, 2, NULL),
-(6, 1, 'Cloud Deployment Architecture', 'Configure containerization and cloud hosting pipeline', 'HIGH', 5, 25, 0, 'NOT_STARTED', CURDATE() + INTERVAL 8 DAY, NULL, 6000, 2, NULL),
-(7, 1, 'ML Grade Predictor Module', 'Build predictive model for student course performance', 'HIGH', 5, 40, 20, 'IN_PROGRESS', CURDATE() + INTERVAL 2 DAY, 5, 7000, 2, NULL),
-(8, 1, 'Python Data Pipeline', 'Ingest and sanitize legacy student records', 'MEDIUM', 4, 30, 10, 'IN_PROGRESS', CURDATE() + INTERVAL 4 DAY, 5, 8000, 2, NULL),
-(9, 2, 'Usage Data Warehouse', 'Model and load borrowing history into an analytics schema', 'HIGH', 4, 30, 0, 'NOT_STARTED', CURDATE() + INTERVAL 14 DAY, NULL, 9000, 7, NULL),
-(10, 2, 'Borrowing Trends Dashboard', 'Interactive charts for borrowing trends by department', 'MEDIUM', 3, 24, 0, 'NOT_STARTED', CURDATE() + INTERVAL 21 DAY, NULL, 10000, 7, NULL),
-(11, 2, 'Recommendation Model Prototype', 'Prototype a reading recommendation model', 'HIGH', 5, 40, 0, 'NOT_STARTED', CURDATE() + INTERVAL 24 DAY, NULL, 11000, 7, NULL),
-(12, 2, 'Accessibility Review', 'Review the portal screens against accessibility guidelines', 'LOW', 2, 10, 0, 'NOT_STARTED', CURDATE() + INTERVAL 25 DAY, 8, 12000, 7, NULL);
+(1, 1, 'Database Design', 'Design normalized relational schema and create initial tables', 'HIGH', 3, 20, 100, 'COMPLETED', @today + INTERVAL 5 DAY, 3, 1000, 2, NOW() - INTERVAL 1 DAY),
+(2, 1, 'Backend Development', 'Implement core service layer, DAO patterns, and business rules', 'HIGH', 4, 45, 35, 'IN_PROGRESS', @today + INTERVAL 10 DAY, 3, 2000, 2, NULL),
+(3, 1, 'Frontend UI Components', 'Design and implement user views, dashboards, and navigation', 'MEDIUM', 3, 30, 50, 'IN_PROGRESS', @today + INTERVAL 12 DAY, 4, 3000, 2, NULL),
+(4, 1, 'API Integration and Testing', 'Integrate frontend with backend APIs and run unit/integration tests', 'HIGH', 4, 35, 0, 'NOT_STARTED', @today + INTERVAL 15 DAY, NULL, 4000, 2, NULL),
+(5, 1, 'System Documentation', 'Prepare user manual, developer guide, and deployment manual', 'LOW', 2, 15, 0, 'NOT_STARTED', @today + INTERVAL 20 DAY, NULL, 5000, 2, NULL),
+(6, 1, 'Cloud Deployment Architecture', 'Configure containerization and cloud hosting pipeline', 'HIGH', 5, 25, 0, 'NOT_STARTED', @today + INTERVAL 8 DAY, NULL, 6000, 2, NULL),
+(7, 1, 'ML Grade Predictor Module', 'Build predictive model for student course performance', 'HIGH', 5, 40, 20, 'IN_PROGRESS', @today + INTERVAL 2 DAY, 5, 7000, 2, NULL),
+(8, 1, 'Python Data Pipeline', 'Ingest and sanitize legacy student records', 'MEDIUM', 4, 30, 10, 'IN_PROGRESS', @today + INTERVAL 4 DAY, 5, 8000, 2, NULL),
+(9, 2, 'Usage Data Warehouse', 'Model and load borrowing history into an analytics schema', 'HIGH', 4, 30, 0, 'NOT_STARTED', @today + INTERVAL 14 DAY, NULL, 9000, 7, NULL),
+(10, 2, 'Borrowing Trends Dashboard', 'Interactive charts for borrowing trends by department', 'MEDIUM', 3, 24, 0, 'NOT_STARTED', @today + INTERVAL 21 DAY, NULL, 10000, 7, NULL),
+(11, 2, 'Recommendation Model Prototype', 'Prototype a reading recommendation model', 'HIGH', 5, 40, 0, 'NOT_STARTED', @today + INTERVAL 24 DAY, NULL, 11000, 7, NULL),
+(12, 2, 'Accessibility Review', 'Review the portal screens against accessibility guidelines', 'LOW', 2, 10, 0, 'NOT_STARTED', @today + INTERVAL 25 DAY, 8, 12000, 7, NULL);
 
 -- 7. Required skills per task
 INSERT INTO task_skills (task_id, skill_id, required_level) VALUES
@@ -102,9 +107,9 @@ INSERT INTO task_assignments (task_id, user_id, assigned_by_user_id, score, reas
 
 -- 10. Collaboration (handoff) history
 INSERT INTO collaboration_history (organization_id, user1_id, user2_id, shared_tasks_count, successful_handoffs, delayed_handoffs, last_collaboration) VALUES
-(1, 3, 4, 4, 4, 0, CURDATE() - INTERVAL 15 DAY),
-(1, 3, 6, 3, 3, 0, CURDATE() - INTERVAL 20 DAY),
-(1, 4, 5, 2, 1, 1, CURDATE() - INTERVAL 30 DAY);
+(1, 3, 4, 4, 4, 0, @today - INTERVAL 15 DAY),
+(1, 3, 6, 3, 3, 0, @today - INTERVAL 20 DAY),
+(1, 4, 5, 2, 1, 1, @today - INTERVAL 30 DAY);
 
 -- 11. Labels, subtasks, comments
 INSERT INTO labels (label_id, project_id, name, color) VALUES
