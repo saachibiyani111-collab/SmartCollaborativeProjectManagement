@@ -82,6 +82,15 @@ jobs:
       - name: Browser tests (the built application, including accessibility)
         run: npm run test:e2e
 
+      - name: Show the end of the server logs when a browser test failed
+        if: failure()
+        run: |
+          for file in e2e/logs/*.log; do
+            [ -f "$file" ] || continue
+            echo "===== $file"
+            tail -n 40 "$file"
+          done
+
       - name: Keep the server logs when a browser test failed
         if: failure()
         uses: actions/upload-artifact@v7

@@ -23,18 +23,55 @@ export function launch() {
 
 export const results = [];
 export const problems = [];
+/** Every page a suite has opened, so that a failed check can report what was on screen. */
+const pages = new Set();
+/** The last answers of the API to requests that change something (newest last). */
+const recentChanges = [];
 
 export async function step(name, fn) {
   try {
     await fn();
     results.push(`PASS  ${name}`);
   } catch (e) {
-    results.push(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 3).join(' | ')}`);
+    results.push(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 3).join(' | ')}${await onScreen()}`);
   }
+}
+
+const oneLine = (text, max) => text.replace(/\s+/g, ' ').trim().slice(0, max);
+
+/**
+ * What a person would have seen when a check failed: the dialogs and messages of every open
+ * page, the content of the fields in a dialog, and the last changes that were sent to the API.
+ * A run on another machine cannot be watched, so the log has to say this.
+ */
+async function onScreen() {
+  const lines = [];
+  for (const page of pages) {
+    if (page.isClosed()) continue;
+    try {
+      const texts = await page.locator('[role="dialog"], [role="alert"], [role="status"]').allInnerTexts();
+      const shown = texts.map((t) => oneLine(t, 400)).filter(Boolean).join(' || ');
+      const fields = await page
+        .locator('[role="dialog"] input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), [role="dialog"] select, [role="dialog"] textarea')
+        .evaluateAll((elements) => elements.map((el) => `${(el.labels?.[0]?.innerText ?? el.getAttribute('aria-label') ?? el.name ?? '?').replace(/\s+/g, ' ').trim()}=${JSON.stringify(el.value)}`));
+      lines.push(`      on ${page.url().replace(BASE, '') || '/'}: ${shown || 'no dialog or message'}${fields.length ? ` | fields: ${fields.join(', ').slice(0, 500)}` : ''}`);
+    } catch {
+      /* the page went away while it was read */
+    }
+  }
+  if (recentChanges.length > 0) lines.push(`      last changes sent to the API: ${recentChanges.join(', ')}`);
+  return lines.length > 0 ? `\n${lines.join('\n')}` : '';
 }
 
 /** Collects script errors and failed requests of a page (expected 4xx answers are not problems). */
 export function watch(page) {
+  pages.add(page);
+  page.on('response', (response) => {
+    const request = response.request();
+    if (request.method() === 'GET' || !response.url().includes('/api/')) return;
+    recentChanges.push(`${request.method()} ${new URL(response.url()).pathname} ${response.status()}`);
+    if (recentChanges.length > 6) recentChanges.shift();
+  });
   page.on('pageerror', (e) => problems.push(`[pageerror ${page.url().replace(BASE, '')}] ${e.message.slice(0, 200)}`));
   page.on('console', (m) => {
     if (m.type() === 'error' && !/status of (4\d\d)/.test(m.text())) problems.push(`[console ${page.url().replace(BASE, '')}] ${m.text().slice(0, 200)}`);
