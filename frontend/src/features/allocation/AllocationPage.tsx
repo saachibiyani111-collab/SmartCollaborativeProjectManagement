@@ -10,7 +10,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { FACTORS, FactorLegend, ScoreBar, TallScoreBar, type FactorScores } from '@/components/ScoreBar';
 import { DueText } from '@/components/data';
 import { Chip, PriorityBadge, SkillChip } from '@/components/badges';
-import { Avatar, EmptyState, ErrorState, Hint, InlineAlert, LoadingBlock, PageHeader, Panel, SegmentedControl, Spinner, Tabs } from '@/components/ui';
+import { Avatar, EmptyState, ErrorState, Hint, InlineAlert, LoadingBlock, PageHeader, Panel, ScrollX, SegmentedControl, Spinner, Tabs } from '@/components/ui';
 import { useOrg } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useProjects } from '@/hooks/queries';
@@ -203,13 +203,13 @@ function EvaluationView({ taskId, pool, setPool, triggerReason, onDecided }: { t
               Compare {plural(candidates.length, 'candidate')}
               <Hint text="Each column is the factor's score from 0 to 100. The bar shows what the factor contributes after its weight is applied. Tick a row to assign somebody other than the recommendation." />
             </h3>
-            <div className="-mx-5 overflow-x-auto border-y border-line">
-              <table className="w-full min-w-[42rem] table-fixed border-collapse">
+            <ScrollX label="Comparison of all candidates" className="-mx-5 border-y border-line">
+              <table className="w-full min-w-[45rem] table-fixed border-collapse">
                 <thead>
                   <tr>
                     <th className={clsx(HEAD, 'w-9')} aria-label="Choose" />
                     <th className={HEAD}>Candidate</th>
-                    <th className={clsx(HEAD, 'w-[8.5rem]')}>Contribution</th>
+                    <th className={clsx(HEAD, 'w-[7rem]')}>Contribution</th>
                     <th className={clsx(HEAD, 'w-[4rem] text-right')}>Overall</th>
                     {FACTORS.map((f) => (
                       <th key={f.key} className={clsx(HEAD, 'w-[3.9rem] text-right')} title={f.long}>
@@ -263,7 +263,7 @@ function EvaluationView({ taskId, pool, setPool, triggerReason, onDecided }: { t
                   })}
                 </tbody>
               </table>
-            </div>
+            </ScrollX>
           </section>
 
           <section className="rounded-card border border-line p-4" aria-label="Decision">
@@ -331,9 +331,10 @@ export default function AllocationPage() {
         ]}
       />
 
+      {/* On laptop screens (1280 to 1535 px) the task list keeps a fixed width, so that the comparison table has room for the names. */}
       {tab === 'recommend' && (
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <Panel title="Open tasks" description="Unassigned tasks first, then by deadline." className="lg:col-span-4" flush>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 xl:grid-cols-[19rem_minmax(0,1fr)] 2xl:grid-cols-12">
+          <Panel title="Open tasks" description="Unassigned tasks first, then by deadline." className="lg:col-span-4 xl:col-span-1 2xl:col-span-4" flush>
             <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
               <select className="input w-auto min-w-0 flex-1" aria-label="Project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
                 <option value="">All my projects</option>
@@ -354,7 +355,7 @@ export default function AllocationPage() {
             {list.length > 0 && <TaskPicker tasks={list} selectedId={selectedId} onSelect={(id) => select(id)} />}
           </Panel>
 
-          <Panel className="lg:col-span-8" flush>
+          <Panel className="lg:col-span-8 xl:col-span-1 2xl:col-span-8" flush>
             {selectedId ? (
               <EvaluationView key={selectedId} taskId={selectedId} pool={pool} setPool={setPool} triggerReason={trigger?.taskId === selectedId ? trigger.reason : null} onDecided={() => setTrigger(null)} />
             ) : (
