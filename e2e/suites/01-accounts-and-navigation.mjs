@@ -90,7 +90,7 @@ await step('the session survives a reload (HTTP-only cookie)', async () => {
 
 await step('sign out from the profile menu', async () => {
   await page.getByRole('button', { name: /Account menu/ }).click();
-  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await page.getByRole('dialog', { name: 'Account' }).getByRole('button', { name: 'Sign out' }).click();
   await page.waitForURL('**/login');
   await page.goto(`${BASE}/dashboard`);
   await page.waitForURL('**/login');
@@ -185,7 +185,7 @@ const invitee = `invitee.${stamp}@example.test`;
     const bell = p.getByRole('button', { name: /^Notifications, \d+ unread$/ });
     await bell.waitFor({ timeout: 8000 }); // arrives without reloading
     await bell.click();
-    await p.getByRole('menu', { name: 'Notifications' }).getByText('Added to a project').waitFor();
+    await p.getByRole('dialog', { name: 'Notifications' }).getByText('Added to a project').waitFor();
     await p.getByRole('button', { name: 'Mark all as read' }).click();
     await p.getByRole('button', { name: 'Notifications', exact: true }).waitFor();
     await p.keyboard.press('Escape');

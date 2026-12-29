@@ -139,7 +139,7 @@ export default function NotificationsPage() {
                 return (
                   <Fragment key={n.id}>
                     {newDay && (
-                      <li className="border-b border-line bg-sunken/60 px-5 py-1.5 text-xs font-medium text-muted" role="presentation">
+                      <li className="border-b border-line bg-sunken/60 px-5 py-1.5 text-xs font-medium text-muted">
                         {dayLabel(n.createdAt)}
                       </li>
                     )}

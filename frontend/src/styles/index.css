@@ -19,7 +19,7 @@
     --sunken: 248 250 252;
     --ink: 22 35 59;
     --body: 51 65 85;
-    --muted: 100 116 139;
+    --muted: 93 107 129;
     --line: 226 232 240;
     --line-strong: 203 213 225;
     --shadow: 22 35 59;
@@ -41,6 +41,11 @@
     --danger: 200 44 44;
     --danger-soft: 253 231 231;
     --critical: 140 22 22;
+    /* Green and amber WORDS are a little darker than the bars and dots above: small text needs a
+       contrast of 4.5:1 against the tinted chip behind it (WCAG 2.1 AA). Muted, red and blue text
+       already reach it on every background of this theme. */
+    --ok-text: 28 121 70;
+    --warn-text: 158 89 0;
 
     color-scheme: light;
   }
@@ -69,6 +74,8 @@
     --ok-soft: 19 51 36;
     --warn: 240 174 68;
     --warn-soft: 58 42 14;
+    --ok-text: 84 196 132;
+    --warn-text: 240 174 68;
     --danger: 248 120 120;
     --danger-soft: 64 24 24;
     --critical: 252 165 165;

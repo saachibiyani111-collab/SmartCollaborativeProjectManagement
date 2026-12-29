@@ -8,7 +8,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ConfirmDialog, Modal } from '@/components/Modal';
 import { Chip, RoleBadge } from '@/components/badges';
-import { Avatar, EmptyState, ErrorState, Field, InlineAlert, LoadingBlock, Panel, Spinner, StatTile } from '@/components/ui';
+import { Avatar, EmptyState, ErrorState, Field, InlineAlert, LoadingBlock, Panel, ScrollX, Spinner, StatTile } from '@/components/ui';
 import { useOrg } from '@/contexts/AuthContext';
 import { useRealtime } from '@/contexts/RealtimeContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -410,7 +410,7 @@ export function PlatformSettings() {
       </div>
 
       <Panel title="Organizations" flush>
-        <div className="overflow-x-auto">
+        <ScrollX label="Organizations">
           <table className="w-full min-w-[28rem] border-collapse">
             <thead>
               <tr>
@@ -431,7 +431,7 @@ export function PlatformSettings() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollX>
       </Panel>
 
       <Panel title="Accounts" description="Deactivating an account signs the person out everywhere and blocks sign-in." flush>

@@ -9,6 +9,7 @@
     "browser": "playwright install chromium"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "playwright": "^1.56.0"
   }
 }

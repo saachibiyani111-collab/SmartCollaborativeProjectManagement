@@ -4,7 +4,7 @@
  */
 import clsx from 'clsx';
 import { AlertCircle, ChevronLeft, ChevronRight, HelpCircle, Inbox, Loader2 } from 'lucide-react';
-import { useEffect, useId, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useRegisterCrumbs, type Crumb } from '@/contexts/CrumbsContext';
 import { initials } from '@/utils/format';
@@ -174,6 +174,31 @@ export function Avatar({ name, color, size = 'md', online }: { name: string; col
         </span>
       )}
     </span>
+  );
+}
+
+/**
+ * A horizontally scrollable area for a wide table. While the content does not fit, the area can
+ * be focused so that the arrow keys scroll it; when everything fits it is not a stop for the Tab key.
+ */
+export function ScrollX({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const measure = () => setOverflows(element.scrollWidth > element.clientWidth + 1);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    if (element.firstElementChild) observer.observe(element.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={clsx('overflow-x-auto focus-visible:ring-inset focus-visible:ring-offset-0', className)} {...(overflows ? { tabIndex: 0, role: 'group', 'aria-label': label } : {})}>
+      {children}
+    </div>
   );
 }
 

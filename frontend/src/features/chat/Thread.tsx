@@ -242,7 +242,7 @@ export function Thread({ conversation, onBack, onOpenDetails }: { conversation: 
             return (
               <Fragment key={m.id}>
                 {newDay && (
-                  <li className="flex items-center gap-3 py-3" role="separator" aria-label={dayLabel(m.createdAt)}>
+                  <li className="flex items-center gap-3 py-3">
                     <span className="h-px flex-1 bg-line" />
                     <span className="text-xs font-medium text-muted">{dayLabel(m.createdAt)}</span>
                     <span className="h-px flex-1 bg-line" />

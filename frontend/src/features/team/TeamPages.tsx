@@ -9,7 +9,7 @@ import { useId, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { WorkloadMeter } from '@/components/data';
 import { Chip, RoleBadge, WorkloadBadge } from '@/components/badges';
-import { Avatar, EmptyState, ErrorState, Hint, LoadingBlock, PageHeader, Panel, Toggle } from '@/components/ui';
+import { Avatar, EmptyState, ErrorState, Hint, LoadingBlock, PageHeader, Panel, ScrollX, Toggle } from '@/components/ui';
 import { useOrg } from '@/contexts/AuthContext';
 import { useRealtime } from '@/contexts/RealtimeContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -222,7 +222,7 @@ export function SkillsEditor({ userId, skills, canEdit, onChanged }: { userId: n
       {skills.length === 0 ? (
         <p className="px-5 py-6 text-sm text-muted">{canEdit ? 'No skills yet. Add the first one below so tasks can be matched.' : 'No skills recorded.'}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <ScrollX label="Skills">
           <table className="w-full min-w-[30rem] border-collapse">
             <thead>
               <tr>
@@ -266,7 +266,7 @@ export function SkillsEditor({ userId, skills, canEdit, onChanged }: { userId: n
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollX>
       )}
       {canEdit && (
         <form onSubmit={submit} className="flex flex-wrap items-end gap-2 border-t border-line p-4">
@@ -345,7 +345,7 @@ export function WorkloadDetail({ workload }: { workload: WorkloadMember }) {
         </div>
       </dl>
       {workload.tasks.length > 0 && (
-        <div className="-mx-5 mt-4 overflow-x-auto border-t border-line">
+        <ScrollX label="Open tasks" className="-mx-5 mt-4 border-t border-line">
           <table className="w-full min-w-[34rem] border-collapse">
             <thead>
               <tr>
@@ -379,7 +379,7 @@ export function WorkloadDetail({ workload }: { workload: WorkloadMember }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollX>
       )}
     </Panel>
   );

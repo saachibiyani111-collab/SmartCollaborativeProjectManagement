@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import { FACTORS, FactorLegend, ScoreBar, TallScoreBar } from '@/components/ScoreBar';
 import { DueText } from '@/components/data';
 import { Chip } from '@/components/badges';
-import { Avatar, EmptyState, ErrorState, InlineAlert, LoadingBlock, Pagination, Panel, SegmentedControl, Spinner } from '@/components/ui';
+import { Avatar, EmptyState, ErrorState, InlineAlert, LoadingBlock, Pagination, Panel, ScrollX, SegmentedControl, Spinner } from '@/components/ui';
 import { useOrg } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useWeights } from '@/hooks/queries';
@@ -114,7 +114,7 @@ export function DecisionsPanel() {
       {query.isError && <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />}
       {query.data && items.length === 0 && <EmptyState title="No decisions yet">Approve or reject a recommendation and it is recorded here.</EmptyState>}
       {items.length > 0 && (
-        <div className="overflow-x-auto">
+        <ScrollX label="Decision history">
           <table className="w-full min-w-[56rem] border-collapse">
             <thead>
               <tr>
@@ -199,7 +199,7 @@ export function DecisionsPanel() {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollX>
       )}
       {query.data && <Pagination page={page} pageSize={query.data.pageSize} total={query.data.total} onChange={setPage} />}
     </Panel>

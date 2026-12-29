@@ -100,7 +100,9 @@ function CardBody({ task, canMove, onMove }: { task: Task; canMove: boolean; onM
             >
               {(close) => (
                 <>
-                  <p className="px-2.5 pb-1 pt-1.5 text-xs font-medium text-muted">Move to</p>
+                  <p className="px-2.5 pb-1 pt-1.5 text-xs font-medium text-muted" aria-hidden>
+                    Move to
+                  </p>
                   {COLUMNS.map((column) => (
                     <MenuItem
                       key={column.id}
@@ -182,7 +184,9 @@ function CardBody({ task, canMove, onMove }: { task: Task; canMove: boolean; onM
 const CARD = 'rounded-card border border-line bg-surface p-3 shadow-panel';
 
 function SortableCard({ task, canMove, onMove }: { task: Task; canMove: boolean; onMove: (column: ColumnId) => void }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id, disabled: !canMove });
+  // The card keeps the role of a list item. The default of dnd-kit is "button", which would hide
+  // the task link and the move menu inside the card from screen readers.
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id, disabled: !canMove, attributes: { role: 'listitem' } });
   return (
     <li
       ref={setNodeRef}

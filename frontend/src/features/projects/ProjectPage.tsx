@@ -10,7 +10,7 @@ import { Popover, MenuItem } from '@/components/Menu';
 import { ConfirmDialog, Modal } from '@/components/Modal';
 import { ActivityFeed, Breakdown, DueText, STATUS_PART_COLOR } from '@/components/data';
 import { BlockedBadge, Chip, PriorityBadge, ProjectStatusBadge, RoleBadge, SkillChip, StatusBadge } from '@/components/badges';
-import { Avatar, EmptyState, ErrorState, Field, LoadingBlock, PageHeader, Panel, ProgressBar, StatTile } from '@/components/ui';
+import { Avatar, EmptyState, ErrorState, Field, LoadingBlock, PageHeader, Panel, ProgressBar, ScrollX, StatTile } from '@/components/ui';
 import { useOrg } from '@/contexts/AuthContext';
 import { useRealtime } from '@/contexts/RealtimeContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -209,7 +209,7 @@ function TasksTab({ tasks, canManage, onAdd }: { tasks: Task[]; canManage: boole
         ) : rows.length === 0 ? (
           <p className="px-5 py-10 text-center text-sm text-muted">No task matches these filters.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <ScrollX label="Tasks of this project">
             <table className="w-full min-w-[52rem] border-collapse">
               <thead>
                 <tr>
@@ -253,7 +253,7 @@ function TasksTab({ tasks, canManage, onAdd }: { tasks: Task[]; canManage: boole
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollX>
         )}
       </Panel>
     </>

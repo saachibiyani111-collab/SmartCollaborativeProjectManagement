@@ -2,12 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Bell, Building2, Check, CheckCheck, ChevronsUpDown, FolderKanban, ListChecks, LogOut, Mail, Menu, Moon, Plus, Search, Settings, Sun, User } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Popover, MenuItem } from '@/components/Menu';
+import { useNavigate } from 'react-router-dom';
+import { MenuGroup, MenuItem, Popover } from '@/components/Menu';
 import { Modal } from '@/components/Modal';
 import { RoleBadge } from '@/components/badges';
 import { Avatar, Breadcrumb, SegmentedControl, Spinner } from '@/components/ui';
-import { useAuth, useOrg } from '@/contexts/AuthContext';
+import { useOrg } from '@/contexts/AuthContext';
 import { useCrumbs } from '@/contexts/CrumbsContext';
 import { useTheme, type ThemeChoice } from '@/contexts/ThemeContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -15,7 +15,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useUnreadNotifications, useWorkspaces } from '@/hooks/queries';
 import { api, errorMessage } from '@/services/api';
 import type { AppNotification, OrgRole, ProjectStatus, TaskStatus } from '@/types';
-import { PROJECT_STATUS_LABEL, ROLE_LABEL, STATUS_LABEL, timeAgo } from '@/utils/format';
+import { PROJECT_STATUS_LABEL, ROLE_LABEL, STATUS_LABEL, initials, timeAgo } from '@/utils/format';
 
 // ---------------------------------------------------------------- workspace switcher
 function WorkspaceSwitcher() {
@@ -50,73 +50,75 @@ function WorkspaceSwitcher() {
     >
       {(close) => (
         <div>
-          <p className="px-2.5 pb-1 pt-1.5 text-xs font-medium text-muted">Workspaces in {org.name}</p>
-          <MenuItem
-            icon={workspaceId === null ? <Check className="h-4 w-4 text-brand" /> : <span className="block h-4 w-4" />}
-            onClick={() => {
-              setWorkspaceId(null);
-              close();
-            }}
-          >
-            All workspaces
-          </MenuItem>
-          {workspaces.isLoading && (
-            <div className="px-2.5 py-2">
-              <Spinner className="h-4 w-4" />
-            </div>
-          )}
-          {(workspaces.data ?? []).map((w) => (
+          <MenuGroup title={`Workspaces in ${org.name}`}>
             <MenuItem
-              key={w.id}
-              icon={workspaceId === w.id ? <Check className="h-4 w-4 text-brand" /> : <span className="block h-4 w-4" />}
+              icon={workspaceId === null ? <Check className="h-4 w-4 text-brand" /> : <span className="block h-4 w-4" />}
               onClick={() => {
-                setWorkspaceId(w.id);
+                setWorkspaceId(null);
                 close();
               }}
             >
-              {w.name}
-              <span className="ml-2 text-xs text-muted">{w.projectCount === 1 ? '1 project' : `${w.projectCount} projects`}</span>
+              All workspaces
             </MenuItem>
-          ))}
-          {isAdmin && (
-            <MenuItem
-              icon={<Settings className="h-4 w-4" />}
-              onClick={() => {
-                close();
-                navigate('/settings/workspaces');
-              }}
-            >
-              Manage workspaces
-            </MenuItem>
-          )}
+            {workspaces.isLoading && (
+              <div className="px-2.5 py-2">
+                <Spinner className="h-4 w-4" />
+              </div>
+            )}
+            {(workspaces.data ?? []).map((w) => (
+              <MenuItem
+                key={w.id}
+                icon={workspaceId === w.id ? <Check className="h-4 w-4 text-brand" /> : <span className="block h-4 w-4" />}
+                onClick={() => {
+                  setWorkspaceId(w.id);
+                  close();
+                }}
+              >
+                {w.name}
+                <span className="ml-2 text-xs text-muted">{w.projectCount === 1 ? '1 project' : `${w.projectCount} projects`}</span>
+              </MenuItem>
+            ))}
+            {isAdmin && (
+              <MenuItem
+                icon={<Settings className="h-4 w-4" />}
+                onClick={() => {
+                  close();
+                  navigate('/settings/workspaces');
+                }}
+              >
+                Manage workspaces
+              </MenuItem>
+            )}
+          </MenuGroup>
 
           <div className="my-1 border-t border-line" />
-          <p className="px-2.5 pb-1 pt-1.5 text-xs font-medium text-muted">Organizations</p>
-          {organizations.map((o) => (
+          <MenuGroup title="Organizations">
+            {organizations.map((o) => (
+              <MenuItem
+                key={o.id}
+                icon={o.id === org.id ? <Check className="h-4 w-4 text-brand" /> : <span className="block h-4 w-4" />}
+                onClick={() => {
+                  close();
+                  if (o.id !== org.id) {
+                    switchOrg(o.id);
+                    navigate('/dashboard');
+                  }
+                }}
+              >
+                {o.name}
+                <span className="ml-2 text-xs text-muted">{ROLE_LABEL[o.role]}</span>
+              </MenuItem>
+            ))}
             <MenuItem
-              key={o.id}
-              icon={o.id === org.id ? <Check className="h-4 w-4 text-brand" /> : <span className="block h-4 w-4" />}
+              icon={<Plus className="h-4 w-4" />}
               onClick={() => {
                 close();
-                if (o.id !== org.id) {
-                  switchOrg(o.id);
-                  navigate('/dashboard');
-                }
+                navigate('/onboarding?new=1');
               }}
             >
-              {o.name}
-              <span className="ml-2 text-xs text-muted">{ROLE_LABEL[o.role]}</span>
+              Create organization
             </MenuItem>
-          ))}
-          <MenuItem
-            icon={<Plus className="h-4 w-4" />}
-            onClick={() => {
-              close();
-              navigate('/onboarding?new=1');
-            }}
-          >
-            Create organization
-          </MenuItem>
+          </MenuGroup>
         </div>
       )}
     </Popover>
@@ -309,11 +311,12 @@ function NotificationBell() {
     <Popover
       width="w-[22rem]"
       label="Notifications"
+      role="dialog"
       trigger={({ open, toggle }) => (
         <button
           type="button"
           className="btn-icon relative"
-          aria-haspopup="menu"
+          aria-haspopup="dialog"
           aria-expanded={open}
           aria-label={count > 0 ? `Notifications, ${count} unread` : 'Notifications'}
           onClick={() => {
@@ -350,7 +353,6 @@ function NotificationBell() {
               <button
                 key={n.id}
                 type="button"
-                role="menuitem"
                 className="flex w-full items-start gap-2.5 rounded-[0.375rem] px-2.5 py-2 text-left hover:bg-ink/5"
                 onClick={() => {
                   if (!n.isRead) markOne.mutate(n.id);
@@ -397,8 +399,9 @@ function UserMenu() {
     <Popover
       width="w-72"
       label="Account"
+      role="dialog"
       trigger={({ open, toggle }) => (
-        <button type="button" onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label={`Account menu for ${user.fullName}`} className="rounded-full">
+        <button type="button" onClick={toggle} aria-haspopup="dialog" aria-expanded={open} aria-label={`${initials(user.fullName)}: Account menu for ${user.fullName}`} className="rounded-full">
           <Avatar name={user.fullName} color={user.avatarColor} />
         </button>
       )}

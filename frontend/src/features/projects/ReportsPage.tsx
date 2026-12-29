@@ -84,16 +84,16 @@ export default function ReportsPage() {
       {manageable.length > 0 && (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <Panel title="Report" className="print:hidden lg:col-span-4" flush>
-            <ul role="radiogroup" aria-label="Report type" className="divide-y divide-line">
+            <div role="radiogroup" aria-label="Report type" className="divide-y divide-line">
               {TYPES.map((t) => (
-                <li key={t.id}>
+                <div key={t.id}>
                   <button type="button" role="radio" aria-checked={type === t.id} onClick={() => setType(t.id)} className={`block w-full px-5 py-3 text-left transition-colors ${type === t.id ? 'bg-brand-soft' : 'hover:bg-ink/[0.03]'}`}>
                     <span className="block text-sm font-medium text-ink">{t.label}</span>
                     <span className="block text-xs text-muted">{t.about}</span>
                   </button>
-                </li>
+                </div>
               ))}
-            </ul>
+            </div>
           </Panel>
 
           <Panel

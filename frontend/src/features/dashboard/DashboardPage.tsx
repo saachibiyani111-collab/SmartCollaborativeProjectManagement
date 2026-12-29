@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ActivityFeed, Breakdown, STATUS_PART_COLOR, TaskLine, WorkloadMeter, WorkloadRow, type TaskLineData } from '@/components/data';
 import { ProjectStatusBadge, RiskBadge, RoleBadge, WorkloadBadge } from '@/components/badges';
-import { Avatar, EmptyState, ErrorState, PageHeader, Panel, ProgressBar, Skeleton, StatTile, Tabs } from '@/components/ui';
+import { Avatar, EmptyState, ErrorState, PageHeader, Panel, ProgressBar, ScrollX, Skeleton, StatTile, Tabs } from '@/components/ui';
 import { useOrg } from '@/contexts/AuthContext';
 import { api, errorMessage } from '@/services/api';
 import type { Activity, AppNotification, OrgRole, ProjectStatus, TaskStatus, WorkloadClass } from '@/types';
@@ -95,7 +95,7 @@ function AdminDashboard({ data }: { data: AdminSection }) {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <Panel title="Workspaces" actions={viewAll('/settings/workspaces', 'Manage workspaces')} flush>
-          <div className="overflow-x-auto">
+          <ScrollX label="Workspaces">
             <table className="w-full min-w-[22rem] border-collapse">
               <thead>
                 <tr>
@@ -114,7 +114,7 @@ function AdminDashboard({ data }: { data: AdminSection }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollX>
         </Panel>
         <Panel title="Recently joined" flush>
           <ul className="divide-y divide-line">

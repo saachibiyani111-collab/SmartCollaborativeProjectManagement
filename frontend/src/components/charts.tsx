@@ -4,6 +4,7 @@
  * grid lines, text in the normal text colours (never in a series colour).
  */
 import type { ReactNode } from 'react';
+import { ScrollX } from './ui';
 
 export const AXIS_TICK = { fill: 'rgb(var(--muted))', fontSize: 12 } as const;
 export const GRID_STROKE = 'rgb(var(--line))';
@@ -61,12 +62,12 @@ export function DataTableToggle({ caption, children }: { caption: string; childr
   return (
     <details className="mt-3 text-[0.8125rem]">
       <summary className="cursor-pointer select-none font-medium text-brand hover:underline">Show these numbers as a table</summary>
-      <div className="mt-2 overflow-x-auto rounded-control border border-line">
+      <ScrollX label={caption} className="mt-2 rounded-control border border-line">
         <table className="w-full border-collapse">
           <caption className="sr-only">{caption}</caption>
           {children}
         </table>
-      </div>
+      </ScrollX>
     </details>
   );
 }

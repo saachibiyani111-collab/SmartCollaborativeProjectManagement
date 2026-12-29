@@ -24,6 +24,11 @@ export default {
         danger: { DEFAULT: token('danger'), soft: token('danger-soft') },
         critical: token('critical'),
       },
+      // Words in green or amber use the darker text tone (see index.css); fills keep --ok and --warn.
+      textColor: {
+        ok: { DEFAULT: token('ok-text'), soft: token('ok-soft') },
+        warn: { DEFAULT: token('warn-text'), soft: token('warn-soft') },
+      },
       fontFamily: {
         sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
         display: ['"Bricolage Grotesque Variable"', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],

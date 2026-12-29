@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { AXIS_STROKE, AXIS_TICK, ChartLegend, ChartTooltip, DataTableToggle, GRID_STROKE, SERIES } from '@/components/charts';
 import { Chip } from '@/components/badges';
-import { EmptyState, ErrorState, Hint, InlineAlert, LoadingBlock, PageHeader, Panel, SegmentedControl, StatTile } from '@/components/ui';
+import { EmptyState, ErrorState, Hint, InlineAlert, LoadingBlock, PageHeader, Panel, ScrollX, SegmentedControl, StatTile } from '@/components/ui';
 import { useOrg } from '@/contexts/AuthContext';
 import { useProjects } from '@/hooks/queries';
 import { api, errorMessage } from '@/services/api';
@@ -182,7 +182,7 @@ export default function SkillGapPage() {
                 {data.report.memberNames.length === 0 ? (
                   <p className="px-5 py-8 text-center text-sm text-muted">There are no team members in this pool.</p>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <ScrollX label="Skill levels of each person">
                     <table className="w-full border-collapse">
                       <thead>
                         <tr>
@@ -214,7 +214,7 @@ export default function SkillGapPage() {
                         ))}
                       </tbody>
                     </table>
-                  </div>
+                  </ScrollX>
                 )}
               </Panel>
             </>

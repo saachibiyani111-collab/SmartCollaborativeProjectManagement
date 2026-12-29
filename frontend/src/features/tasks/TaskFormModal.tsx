@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { Plus, Trash2 } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -223,7 +223,8 @@ export function TaskFormModal({ open, onClose, projectId, projectDeadline, proje
               {(labels.data ?? []).map((label) => {
                 const on = labelIds.includes(label.id);
                 return (
-                  <button key={label.id} type="button" role="checkbox" aria-checked={on} onClick={() => setLabelIds((list) => toggle(list, label.id))} className={clsx('rounded-full transition-opacity', on ? 'ring-2 ring-brand ring-offset-1 ring-offset-surface' : 'opacity-55 hover:opacity-100')}>
+                  <button key={label.id} type="button" role="checkbox" aria-checked={on} onClick={() => setLabelIds((list) => toggle(list, label.id))} className={clsx('inline-flex items-center gap-1 rounded-full ring-offset-1 ring-offset-surface transition-shadow', on ? 'pl-1.5 ring-2 ring-brand' : 'ring-1 ring-line-strong hover:ring-2')}>
+                    {on && <Check className="h-3.5 w-3.5 text-brand" aria-hidden />}
                     <LabelChip name={label.name} color={label.color} />
                   </button>
                 );
