@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Check, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Modal } from '@/components/Modal';
@@ -31,22 +31,39 @@ type Values = z.infer<typeof schema>;
 
 const COMPLEXITY = ['1, very simple', '2, simple', '3, moderate', '4, complex', '5, very complex'];
 
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  projectId: number;
+  projectDeadline?: string;
+  projectTasks?: Task[];
+  task?: Task;
+  onCreated?: (task: Task) => void;
+}
+
 /**
  * Create a task in a project, or edit an existing one. Dependencies of an existing task are
  * managed on the task page, where each change is validated for cycles.
  */
-export function TaskFormModal({ open, onClose, projectId, projectDeadline, projectTasks, task, onCreated }: { open: boolean; onClose: () => void; projectId: number; projectDeadline?: string; projectTasks?: Task[]; task?: Task; onCreated?: (task: Task) => void }) {
+export function TaskFormModal({ open, ...form }: Props) {
+  // The form exists only while the dialog is open. Every opening starts with its values from the
+  // first render on, and nothing is reset afterwards. (A reset right after opening made the form
+  // library ignore, and then erase, what was typed in that same instant.)
+  if (!open) return null;
+  return <TaskForm key={form.task?.id ?? 'new'} {...form} />;
+}
+
+function TaskForm({ onClose, projectId, projectDeadline, projectTasks, task, onCreated }: Omit<Props, 'open'>) {
   const { orgId, base } = useOrg();
   const listId = useId();
   const { create, update } = useTaskMutations();
-  const labels = useProjectLabels(open ? projectId : null);
+  const labels = useProjectLabels(projectId);
   const skills = useQuery({
     queryKey: ['org', orgId, 'skills'],
     queryFn: async () => (await api.get<{ skills: { id: number; name: string }[] }>(`${base}/skills`)).skills,
-    enabled: open,
     staleTime: 60_000,
   });
-  const [labelIds, setLabelIds] = useState<number[]>([]);
+  const [labelIds, setLabelIds] = useState<number[]>(() => (task ? task.labels.map((l) => l.id) : []));
   const [prerequisiteIds, setPrerequisiteIds] = useState<number[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -54,19 +71,12 @@ export function TaskFormModal({ open, onClose, projectId, projectDeadline, proje
     register,
     control,
     handleSubmit,
-    reset,
     setError,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<Values>({ resolver: zodResolver(schema) });
-  const skillRows = useFieldArray({ control, name: 'requiredSkills' });
-
-  useEffect(() => {
-    if (!open) return;
-    setFormError(null);
-    setLabelIds(task ? task.labels.map((l) => l.id) : []);
-    setPrerequisiteIds([]);
-    reset({
+  } = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: {
       title: task?.title ?? '',
       description: task?.description ?? '',
       priority: task?.priority ?? 'MEDIUM',
@@ -74,8 +84,9 @@ export function TaskFormModal({ open, onClose, projectId, projectDeadline, proje
       estimatedHours: task?.estimatedHours ?? 8,
       deadline: task?.deadline ?? addDaysIso(todayIso(), 7),
       requiredSkills: task ? task.requiredSkills.map((s) => ({ name: s.name, level: s.level })) : [],
-    });
-  }, [open, task, reset]);
+    },
+  });
+  const skillRows = useFieldArray({ control, name: 'requiredSkills' });
 
   const deadline = watch('deadline');
   const afterProject = projectDeadline && deadline && deadline > projectDeadline;
@@ -101,7 +112,7 @@ export function TaskFormModal({ open, onClose, projectId, projectDeadline, proje
 
   return (
     <Modal
-      open={open}
+      open
       onClose={onClose}
       size="lg"
       title={task ? 'Edit task' : 'New task'}

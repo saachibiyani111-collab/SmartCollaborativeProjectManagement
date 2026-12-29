@@ -9,7 +9,7 @@ clean copy of the project that was installed with the commands from the README
 |---|---|---|
 | API: unit, Java parity, integration | `npm test --prefix backend` | 11 files, **580 passed**, 0 failed |
 | Website: components | `npm test --prefix frontend` | 14 files, **109 passed**, 0 failed |
-| Browser: the built application | `npm run test:e2e` | 8 suites, **100 checks passed**, 0 failed |
+| Browser: the built application | `npm run test:e2e` | 8 suites, **101 checks passed**, 0 failed |
 | TypeScript | `npm run typecheck` | no errors |
 | Production builds | `npm run build` | API and website build without errors |
 
@@ -104,7 +104,7 @@ For every suite the runner recreates the database `smart_project_management_e2e`
 | Suite | Checks | What it covers |
 |---|---|---|
 | `01-accounts-and-navigation` | 16 | Register, organization, sign-in and sign-out, password reset, invitation, global search, live notification bell, workspace switcher, dark theme |
-| `02-projects-board-allocation` | 22 | Board with real drag and drop, live move in another browser, blocked tasks, smart allocation with approval and history, weights, what-if, reports, team, permissions |
+| `02-projects-board-allocation` | 23 | Board with real drag and drop, live move in another browser, blocked tasks, smart allocation with approval and history, weights, what-if, reports, team, permissions; text typed in the instant a dialog opens is kept |
 | `03-chat` | 14 | Two people chatting: delivery, unread, typing, presence, read receipt, edit, delete, attachments, groups, project chat, search |
 | `04-files-notifications` | 14 | Upload, PDF and text preview, download, refused files, live file list, permissions, notification centre and preferences |
 | `05-github-not-configured` | 3 | GitHub pages on a server without GitHub credentials |

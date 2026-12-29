@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Modal } from '@/components/Modal';
@@ -28,8 +28,26 @@ const schema = z
   .refine((v) => v.deadline >= v.startDate, { path: ['deadline'], message: 'The deadline cannot be earlier than the start date.' });
 type Values = z.infer<typeof schema>;
 
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  project?: Project;
+  onSaved?: (project: Project) => void;
+}
+
 /** Create a project (managers and administrators) or edit one. */
-export function ProjectFormModal({ open, onClose, project, onSaved }: { open: boolean; onClose: () => void; project?: Project; onSaved?: (project: Project) => void }) {
+export function ProjectFormModal({ open, ...form }: Props) {
+  // The two lists of the form are loaded with the page, so they are usually there when it opens.
+  useWorkspaces();
+  useOrgMembers();
+  // The form itself exists only while the dialog is open. Every opening starts with its values
+  // from the first render on, and nothing is reset afterwards. (A reset right after opening
+  // made the form library ignore, and then erase, what was typed in that same instant.)
+  if (!open) return null;
+  return <ProjectForm key={form.project?.id ?? 'new'} {...form} />;
+}
+
+function ProjectForm({ onClose, project, onSaved }: Omit<Props, 'open'>) {
   const { orgId, base, user, isAdmin, workspaceId: currentWorkspace } = useOrg();
   const formId = useId();
   const toast = useToast();
@@ -39,50 +57,40 @@ export function ProjectFormModal({ open, onClose, project, onSaved }: { open: bo
   const [memberIds, setMemberIds] = useState<number[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
 
+  const defaultWorkspace = currentWorkspace ?? workspaces.data?.find((w) => w.isDefault)?.id ?? workspaces.data?.[0]?.id;
   const {
     register,
     handleSubmit,
-    reset,
     setError,
     getValues,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<Values>({ resolver: zodResolver(schema) });
-
-  const defaultWorkspace = currentWorkspace ?? workspaces.data?.find((w) => w.isDefault)?.id ?? workspaces.data?.[0]?.id;
-  // The latest default is read through a ref, so that its late arrival does not run the effect
-  // below again: that effect empties the form and must happen only when the dialog opens.
-  const defaultWorkspaceRef = useRef(defaultWorkspace);
-  defaultWorkspaceRef.current = defaultWorkspace;
-
-  useEffect(() => {
-    if (!open) return;
-    setFormError(null);
-    setMemberIds([]);
-    reset({
+  } = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: {
       name: project?.name ?? '',
       description: project?.description ?? '',
-      workspaceId: project?.workspaceId ?? defaultWorkspaceRef.current,
+      workspaceId: project?.workspaceId ?? defaultWorkspace,
       startDate: project?.startDate ?? todayIso(),
       deadline: project?.deadline ?? addDaysIso(todayIso(), 60),
       status: project?.status ?? 'PLANNING',
       managerId: project?.managerId ?? user.id,
-    });
-  }, [open, project, reset, user.id]);
+    },
+  });
 
   // A select can only show a value once its options exist, and both lists (workspaces, people)
   // can arrive after the dialog was opened. When a list arrives, only its own field is set again:
   // to what was chosen, else to the value of the project, else to the default. Text that the
   // person has typed in the meantime stays.
   useEffect(() => {
-    if (!open || !workspaces.data) return;
-    const wanted = getValues('workspaceId') || project?.workspaceId || defaultWorkspaceRef.current;
+    if (!workspaces.data) return;
+    const wanted = getValues('workspaceId') || project?.workspaceId || defaultWorkspace;
     if (wanted !== undefined) setValue('workspaceId', wanted);
-  }, [open, project, workspaces.data, getValues, setValue]);
+  }, [project, workspaces.data, defaultWorkspace, getValues, setValue]);
   useEffect(() => {
-    if (!open || !members.data) return;
+    if (!members.data) return;
     setValue('managerId', getValues('managerId') || project?.managerId || user.id);
-  }, [open, project, members.data, getValues, setValue, user.id]);
+  }, [project, members.data, getValues, setValue, user.id]);
 
   // Nothing can be saved correctly before the lists of the two selects are there.
   const listsLoading = workspaces.isLoading || (isAdmin && members.isLoading);
@@ -116,7 +124,7 @@ export function ProjectFormModal({ open, onClose, project, onSaved }: { open: bo
 
   return (
     <Modal
-      open={open}
+      open
       onClose={onClose}
       size="lg"
       title={project ? 'Edit project' : 'New project'}

@@ -193,6 +193,34 @@ await step('reports: text report is shown and can be downloaded', async () => {
   await page.getByLabel('Deadline Risk report text').waitFor();
 });
 
+/**
+ * Opens a dialog and types into one of its fields in the same instant, the way a very fast machine
+ * (or this test on a fast machine) does. Returns what the field holds shortly afterwards.
+ */
+function typedAtOnce(target, buttonName, fieldName) {
+  return target.evaluate(
+    async ([button, field]) => {
+      [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === button).click();
+      for (let i = 0; i < 5 && !document.querySelector('[role="dialog"]'); i++) await null; // React renders the dialog in a microtask
+      const input = document.querySelector(`[role="dialog"] [name="${field}"]`);
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'Typed at once');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return document.querySelector(`[role="dialog"] [name="${field}"]`).value;
+    },
+    [buttonName, fieldName],
+  );
+}
+
+await step('what is typed in the instant a dialog opens is kept', async () => {
+  await page.goto(`${BASE}/projects`);
+  await page.getByRole('button', { name: 'New project' }).waitFor();
+  assert.equal(await typedAtOnce(page, 'New project', 'name'), 'Typed at once');
+  await page.goto(`${BASE}/projects/1/board`);
+  await page.getByRole('button', { name: 'New task' }).first().waitFor();
+  assert.equal(await typedAtOnce(page, 'New task', 'title'), 'Typed at once');
+});
+
 await step('projects: create a project, then delete it', async () => {
   await page.goto(`${BASE}/projects`);
   await page.getByRole('button', { name: 'New project' }).click();
