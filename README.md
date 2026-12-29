@@ -1,21 +1,130 @@
 # Smart Collaborative Project Management
 
-A web application for planning projects and assigning tasks in a team. It started as a Java
-Swing desktop program; this version runs in a browser and needs **no Java**.
+[![checks](https://github.com/saachibiyani111-collab/SmartCollaborativeProjectManagement/actions/workflows/ci.yml/badge.svg)](https://github.com/saachibiyani111-collab/SmartCollaborativeProjectManagement/actions/workflows/ci.yml)
 
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS
-- **Backend:** Node.js, Express, TypeScript, Socket.IO
-- **Database:** MySQL 8
+A project management web application for teams, built around one question: **who is the right
+person for this task, and why?** For every open task the application scores each team member on
+skill, current workload, availability and deadline fit, shows the reasons in plain words, and
+assigns nothing until a manager approves.
 
-What it does: projects and a Kanban board, smart task allocation with explained scores,
-workload, deadline-risk and skill-gap analytics, what-if simulation, real-time chat (direct,
-group and project), file sharing, notifications, organizations with workspaces and invitations,
-and an optional GitHub integration.
+It started as an Object-Oriented Programming course project, a Java Swing desktop program.
+This is the web version: React and TypeScript in the browser, Node.js, Express and Socket.IO on
+the server, MySQL 8 underneath. No Java is needed to run it. The scoring engine was ported from
+the Java code line by line and is checked against the output of the original program by 362
+automated tests.
 
-The smart allocation engine is the one from the original program, ported line by line and
-checked against the original Java code on 25 scenarios (see `docs/MIGRATION_MAP.md`).
+![Smart allocation: the recommended person for a task, the score split into its four factors, and the reasons](docs/screenshots/allocation.png)
+
+## What it does
+
+- **Smart task allocation.** A ranked list of candidates for a task, the score of each one split
+  into its factors, and a written explanation. The manager approves the recommendation, picks
+  somebody else, or rejects it; every decision is stored with the scores that applied.
+- **Kanban board** with drag and drop. A move by one person appears in every other open browser
+  at once, and a task that waits for an unfinished task cannot be started.
+- **Workload, deadline-risk and skill-gap analytics**, each with a chart and the numbers behind
+  it as a table.
+- **What-if simulation.** "What happens if Rohan is on leave?" is answered on a copy of the
+  project: affected tasks, new risks, suggested owners. The live data is not changed.
+- **Chat** between two people, in groups and per project, with typing indicator, read receipts,
+  online status, attachments and search.
+- **Files** on tasks, projects and in chat. Every upload is checked by extension, declared type
+  and real content, and every download goes through a permission check.
+- **Organizations, workspaces and roles** (administrator, project manager, team member), with
+  invitations and complete separation between organizations.
+- **Notifications** in the app, deadline reminders and high-risk alerts from a background job.
+- **GitHub integration** (optional): connect an account with OAuth, link a repository to a
+  project, link commits and pull requests to tasks.
+- Light and dark theme, and a layout that works on a phone.
+
+## How the allocation score works
+
+```
+score = skill x 0.40 + workload suitability x 0.25 + availability x 0.20 + deadline fit x 0.15
+        + handoff bonus          (limited to the range 0 to 100)
+```
+
+| Factor | What it measures |
+|---|---|
+| Skill (40%) | How well the person's skill levels meet the levels the task requires |
+| Workload (25%) | 100 minus the person's effective workload, which is calculated from open tasks, remaining hours, deadline pressure and dependencies; above 80% load a further 25 points are removed |
+| Availability (20%) | 0 when the person is unavailable; otherwise 100 down to 20, depending on the number of open tasks |
+| Deadline fit (15%) | The days that are left after the estimated working days, and the person's current load |
+| Handoff bonus | Up to 10 points when the person already holds the tasks this one depends on, or has a good handoff history with the people who do |
+
+An administrator can change the four weights (they must add up to 100). Nobody at 90% workload
+or more can be given another task, and the server repeats the evaluation at the moment of
+approval, so the stored scores are never the ones a browser sent.
+
+![The comparison of all candidates for one task, with the approval step](docs/screenshots/candidates.png)
+
+## A look around
+
+| | |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) Dashboard of a project manager | ![Kanban board](docs/screenshots/board.png) Kanban board of a project |
+| ![Workload analytics](docs/screenshots/workload.png) Effective workload of every person | ![Risk monitor](docs/screenshots/risk.png) Open tasks ranked by deadline risk |
+| ![What-if simulation](docs/screenshots/what-if.png) What-if simulation: a person becomes unavailable | ![Messages](docs/screenshots/messages.png) Project chat |
+
+![The dashboard in the dark theme, and the board and smart allocation on a phone](docs/screenshots/dark-and-phone.png)
+
+## How it is built
+
+```mermaid
+flowchart LR
+  B["Browser<br/>React, TypeScript, TanStack Query"]
+  subgraph S["Node.js server"]
+    direction TB
+    R["REST API (Express)<br/>routes, validation, controllers"]
+    W["Socket.IO<br/>live updates, chat, presence"]
+    V["Services<br/>permissions, workflows, notifications"]
+    D["Domain<br/>allocation, workload, risk,<br/>skill gap, what-if"]
+    P["Repositories<br/>SQL through mysql2"]
+    R --> V
+    W --> V
+    V --> D
+    V --> P
+  end
+  M[("MySQL 8")]
+  F[("Uploads folder")]
+  G["GitHub API<br/>(optional)"]
+  B -- "HTTPS + session cookie" --> R
+  B <-- "WebSocket" --> W
+  P --> M
+  V --> F
+  V -.-> G
+```
+
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, dnd-kit, Recharts.
+- **Backend:** Node.js, Express 5, TypeScript, Socket.IO, zod for validation.
+- **Database:** MySQL 8. There is no ORM: the API uses plain SQL through `mysql2`, and the
+  schema changes only through the numbered files in `database/migrations`.
+- **The scoring rules are pure functions** in `backend/src/domain`. They know nothing about
+  HTTP or SQL, which is what makes it possible to test them against the Java original.
+- **MySQL is the source of truth; Socket.IO only delivers.** Every change is stored first and
+  announced afterwards, to exactly the people who are allowed to see it.
+- **Security:** an HTTP-only session cookie whose token is stored only as a hash, bcrypt for
+  passwords, an origin check on every changing request, rate limits, a content security policy,
+  encrypted GitHub tokens (AES-256-GCM), and a permission check in one place for every project,
+  task, file and conversation.
+
+## How it is checked
+
+| Layer | What runs | Size |
+|---|---|---|
+| API | Unit tests, parity tests against the Java program, integration tests against a real MySQL database | 580 tests |
+| Website | Component tests (Vitest, Testing Library) | 104 tests |
+| Browser | The built application in a real browser: several people signed in at once, drag and drop, chat, uploads, a phone-sized screen | 8 suites, 100 checks |
+| Accessibility | Part of the browser tests: the pages and the main dialogs pass the automated WCAG 2.1 A and AA checks of axe-core in the light theme, in the dark theme and at phone size | |
+| Types and builds | `npm run typecheck`, `npm run build` | |
+
+All of it runs on every push (`.github/workflows/ci.yml`). What the tests cover, and what they
+do not prove, is written down in [`docs/TESTING.md`](docs/TESTING.md); the status of every
+feature is in [`docs/FEATURE_STATUS.md`](docs/FEATURE_STATUS.md).
 
 ---
+
+# Running it on your computer
 
 ## 1. What you need
 
@@ -119,7 +228,8 @@ frontend/     React website (src/features/<area>, components, layouts, pages)
 database/     migrations/ (source of truth), seed.sql (demo data), schema.sql (reference)
 e2e/          browser tests that drive the built application
 uploads/      uploaded files (created at run time; back this folder up)
-docs/         migration map, feature status, testing, deployment, GitHub setup
+docs/         migration map, feature status, testing, deployment, GitHub setup, screenshots
+.github/      the checks that run on every push (GitHub Actions)
 legacy-java-backup/   the original Java project, untouched (not used by the application)
 .env.example  every setting with an explanation
 ```
@@ -151,7 +261,7 @@ Without `SMTP_HOST` the application sends no e-mail and still works:
   `email_outbox`. Set up SMTP before real use.
 
 With `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` set, both are
-sent by e-mail. Sending through a real mail server was not tested in this delivery.
+sent by e-mail. Sending through a real mail server has not been tested.
 
 ### GitHub
 
@@ -162,7 +272,7 @@ five minutes: `docs/GITHUB_SETUP.md`.
 
 ```powershell
 npm test            # API: unit, Java-parity and integration tests; website: component tests
-npm run test:e2e    # browser tests (first: npm run build, and see docs/TESTING.md)
+npm run test:e2e    # browser and accessibility tests (first: npm run build, and see docs/TESTING.md)
 ```
 
 The tests never touch your data: they use their own databases, `smart_project_management_test`
@@ -174,7 +284,7 @@ needs the right to do that). What is covered, and the results of the last run, a
 
 `docs/DEPLOYMENT.md` has the exact steps: one server that serves API and website, HTTPS,
 secure cookies, Socket.IO behind a proxy, persistent uploads, migrations and logging.
-This delivery was **not** deployed to a public address.
+The application has **not** been deployed to a public address.
 
 ## 9. If something does not work
 
@@ -192,7 +302,6 @@ This delivery was **not** deployed to a public address.
 | Signed out after every reload | Open the site as `http://localhost:5173`, not `http://127.0.0.1:5173`: for a browser these are different sites with different cookies. |
 | `npm` is not recognized | Install Node.js from <https://nodejs.org> and open a new PowerShell window. |
 | "running scripts is disabled on this system" when calling `npm` | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use `npm.cmd` instead of `npm`. |
-| Demo dates look one day off | The demo data uses the date of the MySQL server; the app uses `APP_TIMEZONE`. Around midnight they can differ by a day. This affects demo data only. |
 
 Errors of the API appear in the window that runs it. Set `LOG_DIR` in `.env` to also write
 them to a file.
@@ -201,7 +310,7 @@ them to a file.
 
 | File | Content |
 |---|---|
-| `docs/COMPLETION_REPORT.md` | Every requested feature with its real status |
+| `docs/FEATURE_STATUS.md` | Every feature with its real status and the tests that prove it |
 | `docs/MIGRATION_MAP.md` | What was in the Java project, where it went, scoring rules, limitations, deviations |
 | `docs/TESTING.md` | What is tested and how to run it |
 | `docs/DEPLOYMENT.md` | Production setup |

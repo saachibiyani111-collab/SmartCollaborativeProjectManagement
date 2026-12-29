@@ -1,7 +1,7 @@
 # Putting the application online
 
-This delivery was built and tested locally. **It was not deployed to a public address**, so no
-public URL exists yet. This page gives the exact steps to do that.
+The application has been built and tested locally. **It has not been deployed to a public
+address**, so no public URL exists yet. This page gives the exact steps to do that.
 
 What was verified locally in production mode (`NODE_ENV=production`, one server that serves
 both API and website, built code): the browser suites 02 to 06, the security headers, secure
@@ -191,8 +191,8 @@ The same setup works on platforms that build from a repository:
 | Disk | attach a persistent disk and point `UPLOAD_DIR` to it; without one, uploads are lost on every deployment |
 | Database | a managed MySQL 8; set `DB_SSL=true` if required |
 
-Run exactly **one** instance (see "Limits" below). These steps were not tried on a platform
-in this delivery.
+Run exactly **one** instance (see "Limits" below). These steps have not been tried on a
+platform yet.
 
 ## Website and API on different addresses (optional)
 
@@ -205,7 +205,7 @@ If you want `app.example.com` for the website and `api.example.com` for the API:
 
 Two unrelated domains (for example a `vercel.app` website with an `onrender.com` API) are
 **not supported**: several browsers block the session cookie in that situation.
-This two-address setup was not tested in this delivery; the one-server setup was.
+This two-address setup has not been tested; the one-server setup has.
 
 ## Updating
 
@@ -237,7 +237,7 @@ sudo systemctl restart scpm
 - **One instance.** Who is online, typing indicators, the request limiter and the Socket.IO
   rooms live in the memory of the Node.js process. Running several instances behind a load
   balancer would need a shared Socket.IO adapter (Redis) and sticky sessions, which are not
-  part of this delivery.
+  implemented.
 - **Uploads are stored on the server's disk**, not in object storage. There is no virus scan;
   the type and content of every upload are checked.
 - **Background checks** (deadline risks, reminders, clean-up) run inside the same process every

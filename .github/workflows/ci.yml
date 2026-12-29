@@ -1,0 +1,92 @@
+# Runs on every push to main and on every pull request:
+# type check, production build, API tests against a real MySQL 8, website tests,
+# and the browser tests (including the accessibility checks) against the built application.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Type check, build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          # A throw-away database that exists only for the minutes of this run.
+          MYSQL_ROOT_PASSWORD: ci-only-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-only-password --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    env:
+      # The application reads its settings from the environment when there is no .env file.
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ci-only-password
+      APP_TIMEZONE: UTC
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+            e2e/package-lock.json
+
+      - name: Install packages
+        run: |
+          npm ci
+          npm ci --prefix backend
+          npm ci --prefix frontend
+          npm ci --prefix e2e
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Production build
+        run: npm run build
+
+      - name: API tests (unit, parity with the Java program, integration against MySQL)
+        run: npm test --prefix backend
+
+      - name: Website tests
+        run: npm test --prefix frontend
+
+      - name: Install the browser for the browser tests
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests (the built application, including accessibility)
+        run: npm run test:e2e
+
+      - name: Keep the server logs when a browser test failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-logs
+          path: e2e/logs
+          if-no-files-found: ignore
+          retention-days: 7

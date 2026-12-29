@@ -2,11 +2,11 @@
 
 This is the inspection record and migration checklist produced in **Phase 1**, before any new code was written.
 It was updated at the end of the work: the status column in section 6 reflects what was actually migrated and
-tested. The status of every requested feature is in `docs/COMPLETION_REPORT.md`.
+tested. The status of every feature is in `docs/FEATURE_STATUS.md`.
 
 ## 1. What was inspected
 
-Every file of the uploaded `SmartCollaborativeProjectManagement.zip` (98 files) was read.
+Every file of the original Java project (98 files) was read.
 
 | Area | Files | Lines | Notes |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Every file of the uploaded `SmartCollaborativeProjectManagement.zip` (98 files) 
 ## 2. Backup and baseline
 
 * The original project is stored untouched in `legacy-java-backup/` (98 files, verified byte-identical with `diff -r`;
-  checksums in `legacy-java-backup/BACKUP_MANIFEST.sha256`; the uploaded zip itself is `legacy-java-backup/ORIGINAL_UPLOAD.zip`).
+  checksums in `legacy-java-backup/BACKUP_MANIFEST.sha256`, check them with `sha256sum -c BACKUP_MANIFEST.sha256` in that folder).
 * Baseline before migration: the original code **compiles on JDK 21 with zero errors** and its own
   `test.TestRunner` reports **19 passed, 0 failed**.
 
@@ -134,7 +134,7 @@ Status values: `DONE` (implemented and covered by automated tests), `PARTIAL`, `
 | `util/DateUtil.java` | `backend/src/domain/dates.ts` | DONE | `unit/domain.test.ts` |
 | `util/FileUtil.java`, `SerializationUtil.java` | Text report download + JSON project export (D10) | DONE | `allocation-analytics.test.ts` |
 | `gui/*` (16 Swing screens) | React pages in `frontend/src` | DONE | component tests; browser suites |
-| `test/TestRunner.java` (19 cases) | `backend/tests` (578 tests) | DONE | — |
+| `test/TestRunner.java` (19 cases) | `backend/tests` (580 tests) | DONE | — |
 | `database/schema.sql` | `database/migrations/001_legacy_baseline.sql` (same 11 tables) | DONE | `migration.test.ts` |
 | `database/sample_data.sql` | `database/seed.sql` + `npm run db:seed` (no TRUNCATE) | DONE | `migration.test.ts` |
 | `compile.*`, `run_app.*`, `run_tests.*`, `lib/*.jar` | Not needed any more; kept only in `legacy-java-backup/` | DONE | the application and all tests run with Node.js only |
