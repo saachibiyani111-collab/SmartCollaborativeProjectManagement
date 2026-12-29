@@ -6,7 +6,7 @@ What the application does, area by area, with the real status of every feature a
 - **PARTIALLY COMPLETED**: works, but something named in the reason is missing or could not be verified.
 - **NOT COMPLETED**: not done.
 
-Test names refer to `docs/TESTING.md`. Last full run: API 580 passed, website 104 passed,
+Test names refer to `docs/TESTING.md`. Last full run: API 580 passed, website 109 passed,
 browser 100 checks passed, 0 failed.
 
 ## Summary
@@ -212,3 +212,4 @@ A selection, because these would have affected real use:
 - Demo deadlines were one day off when the demo data was loaded while the MySQL server and the application were on different calendar days.
 - Grey, green and amber text in the light theme was below the contrast of 4.5:1 that WCAG 2.1 AA asks for; some popovers and lists had roles that a screen reader cannot work with; a label that was not chosen in the task form was shown half-transparent.
 - On laptop screens around 1366 px wide the names in the candidate comparison were cut off.
+- The new project dialog emptied what had been typed when the list of workspaces arrived after the dialog was opened, and for an administrator who edited a project the manager field did not show the manager of the project when the list of people arrived late. Found by the first run of the browser tests on GitHub.

@@ -113,7 +113,7 @@ flowchart LR
 | Layer | What runs | Size |
 |---|---|---|
 | API | Unit tests, parity tests against the Java program, integration tests against a real MySQL database | 580 tests |
-| Website | Component tests (Vitest, Testing Library) | 104 tests |
+| Website | Component tests (Vitest, Testing Library) | 109 tests |
 | Browser | The built application in a real browser: several people signed in at once, drag and drop, chat, uploads, a phone-sized screen | 8 suites, 100 checks |
 | Accessibility | Part of the browser tests: the pages and the main dialogs pass the automated WCAG 2.1 A and AA checks of axe-core in the light theme, in the dark theme and at phone size | |
 | Types and builds | `npm run typecheck`, `npm run build` | |

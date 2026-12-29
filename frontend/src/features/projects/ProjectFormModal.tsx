@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Modal } from '@/components/Modal';
@@ -44,10 +44,17 @@ export function ProjectFormModal({ open, onClose, project, onSaved }: { open: bo
     handleSubmit,
     reset,
     setError,
+    getValues,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<Values>({ resolver: zodResolver(schema) });
 
   const defaultWorkspace = currentWorkspace ?? workspaces.data?.find((w) => w.isDefault)?.id ?? workspaces.data?.[0]?.id;
+  // The latest default is read through a ref, so that its late arrival does not run the effect
+  // below again: that effect empties the form and must happen only when the dialog opens.
+  const defaultWorkspaceRef = useRef(defaultWorkspace);
+  defaultWorkspaceRef.current = defaultWorkspace;
+
   useEffect(() => {
     if (!open) return;
     setFormError(null);
@@ -55,13 +62,30 @@ export function ProjectFormModal({ open, onClose, project, onSaved }: { open: bo
     reset({
       name: project?.name ?? '',
       description: project?.description ?? '',
-      workspaceId: project?.workspaceId ?? defaultWorkspace,
+      workspaceId: project?.workspaceId ?? defaultWorkspaceRef.current,
       startDate: project?.startDate ?? todayIso(),
       deadline: project?.deadline ?? addDaysIso(todayIso(), 60),
       status: project?.status ?? 'PLANNING',
       managerId: project?.managerId ?? user.id,
     });
-  }, [open, project, reset, defaultWorkspace, user.id]);
+  }, [open, project, reset, user.id]);
+
+  // A select can only show a value once its options exist, and both lists (workspaces, people)
+  // can arrive after the dialog was opened. When a list arrives, only its own field is set again:
+  // to what was chosen, else to the value of the project, else to the default. Text that the
+  // person has typed in the meantime stays.
+  useEffect(() => {
+    if (!open || !workspaces.data) return;
+    const wanted = getValues('workspaceId') || project?.workspaceId || defaultWorkspaceRef.current;
+    if (wanted !== undefined) setValue('workspaceId', wanted);
+  }, [open, project, workspaces.data, getValues, setValue]);
+  useEffect(() => {
+    if (!open || !members.data) return;
+    setValue('managerId', getValues('managerId') || project?.managerId || user.id);
+  }, [open, project, members.data, getValues, setValue, user.id]);
+
+  // Nothing can be saved correctly before the lists of the two selects are there.
+  const listsLoading = workspaces.isLoading || (isAdmin && members.isLoading);
 
   const save = useMutation({
     mutationFn: (values: Values) => {
@@ -101,7 +125,7 @@ export function ProjectFormModal({ open, onClose, project, onSaved }: { open: bo
           <button type="button" className="btn-secondary" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </button>
-          <button type="submit" form={formId} className="btn-primary" disabled={isSubmitting}>
+          <button type="submit" form={formId} className="btn-primary" disabled={isSubmitting || listsLoading}>
             {isSubmitting && <Spinner className="h-4 w-4 text-current" />}
             {project ? 'Save changes' : 'Create project'}
           </button>

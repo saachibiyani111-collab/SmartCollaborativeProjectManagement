@@ -8,7 +8,7 @@ clean copy of the project that was installed with the commands from the README
 | Layer | Command | Result of the last run |
 |---|---|---|
 | API: unit, Java parity, integration | `npm test --prefix backend` | 11 files, **580 passed**, 0 failed |
-| Website: components | `npm test --prefix frontend` | 13 files, **104 passed**, 0 failed |
+| Website: components | `npm test --prefix frontend` | 14 files, **109 passed**, 0 failed |
 | Browser: the built application | `npm run test:e2e` | 8 suites, **100 checks passed**, 0 failed |
 | TypeScript | `npm run typecheck` | no errors |
 | Production builds | `npm run build` | API and website build without errors |
@@ -71,6 +71,7 @@ Component tests with Vitest and Testing Library; the API is replaced by test dou
 | `features/dashboard/DashboardPage.test.tsx` | 3 | Dashboards by role, loading and error states |
 | `features/kanban/KanbanBoard.test.tsx` | 7 | Columns, filters, saving a move with its position, the server's reason when a move is refused, permissions |
 | `features/tasks/TaskFormModal.test.tsx` | 4 | Task form validation |
+| `features/projects/ProjectFormModal.test.tsx` | 5 | Project form while its lists are still loading: typed text is kept, the default workspace and the manager of the project are shown, nothing can be sent too early |
 | `features/allocation/AllocationPage.test.tsx` | 5 | Recommendation and ranked candidates with factor scores, choosing another candidate, rejecting, candidate pool |
 | `components/ScoreBar.test.tsx` | 4 | Score breakdown |
 | `utils/format.test.ts` | 6 | Dates, sizes, labels |
