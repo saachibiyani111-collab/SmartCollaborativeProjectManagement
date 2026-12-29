@@ -32,11 +32,13 @@ function cookieValue(header: string | undefined, name: string): string | null {
   return null;
 }
 
-async function recordPresence(userId: number, online: boolean) {
+/** Stores the person's presence as it is right now (the in-memory connection count decides). */
+async function recordPresence(userId: number) {
+  const connections = presence.connectionCount(userId);
   await db.execute(
     `INSERT INTO user_presence (user_id, status, connections, last_seen_at) VALUES (?, ?, ?, UTC_TIMESTAMP())
      ON DUPLICATE KEY UPDATE status = VALUES(status), connections = VALUES(connections), last_seen_at = UTC_TIMESTAMP()`,
-    [userId, online ? 'ONLINE' : 'OFFLINE', presence.connectionCount(userId)],
+    [userId, connections > 0 ? 'ONLINE' : 'OFFLINE', connections],
   );
   await userRepo.touchLastSeen(userId);
 }
@@ -72,29 +74,25 @@ export function initSockets(httpServer: HttpServer): Server {
   io.on('connection', async (socket: Socket) => {
     const data = socket.data as SocketData;
     const user = data.user;
-    try {
-      const memberships = await orgRepo.listForUser(user.id);
-      data.orgIds = memberships.map((m) => m.organizationId);
-      await socket.join(rooms.user(user.id));
-      for (const m of memberships) {
-        await socket.join(rooms.org(m.organizationId));
-        for (const projectId of await accessibleProjectIds(m.organizationId, user.id, m.role)) await socket.join(rooms.project(projectId));
+    data.orgIds = [];
+    /** True while this socket is part of the person's presence count. */
+    let counted = false;
+
+    // Both listeners are attached before the first `await` below. A tab can close while its rooms
+    // are still being loaded; a "disconnect" listener added after that would never run, and the
+    // person would be shown as online until the server restarts.
+    socket.on('disconnect', async () => {
+      if (!counted) return; // closed during set-up: it was never announced as online
+      counted = false;
+      // The announcement goes out together with the change of the count, before the database is
+      // written, so "offline" and a following "online" can never overtake each other.
+      if (presence.remove(user.id, socket.id)) broadcastPresence(data, false);
+      try {
+        await recordPresence(user.id);
+      } catch (err) {
+        logger.warn('Presence update failed', { message: (err as Error).message });
       }
-      for (const conversationId of await conversationIdsFor(user.id)) await socket.join(rooms.conversation(conversationId));
-
-      const cameOnline = presence.add(user.id, socket.id);
-      await recordPresence(user.id, true);
-      if (cameOnline) broadcastPresence(data, true);
-
-      // Who is online right now in my organizations (sent once to this socket)
-      const peers = new Set<number>();
-      for (const orgId of data.orgIds) for (const m of await orgRepo.listMembers(orgId)) if (presence.isOnline(m.id)) peers.add(m.id);
-      socket.emit('presence:snapshot', { onlineUserIds: [...peers] });
-    } catch (err) {
-      logger.error('Socket setup failed', { message: (err as Error).message });
-      socket.disconnect(true);
-      return;
-    }
+    });
 
     /** Typing indicator: relayed only to members of a conversation this socket has joined. */
     socket.on('typing', (payload: { conversationId?: unknown; isTyping?: unknown }) => {
@@ -108,15 +106,32 @@ export function initSockets(httpServer: HttpServer): Server {
       });
     });
 
-    socket.on('disconnect', async () => {
-      const wentOffline = presence.remove(user.id, socket.id);
-      try {
-        await recordPresence(user.id, !wentOffline);
-      } catch (err) {
-        logger.warn('Presence update failed', { message: (err as Error).message });
+    try {
+      const memberships = await orgRepo.listForUser(user.id);
+      data.orgIds = memberships.map((m) => m.organizationId);
+      await socket.join(rooms.user(user.id));
+      for (const m of memberships) {
+        await socket.join(rooms.org(m.organizationId));
+        for (const projectId of await accessibleProjectIds(m.organizationId, user.id, m.role)) await socket.join(rooms.project(projectId));
       }
-      if (wentOffline) broadcastPresence(data, false);
-    });
+      for (const conversationId of await conversationIdsFor(user.id)) await socket.join(rooms.conversation(conversationId));
+
+      // The tab closed while the rooms were being loaded: it was never online and is not counted.
+      // (Socket.IO has already emptied its rooms and ignores a join after the disconnect.)
+      if (!socket.connected) return;
+
+      counted = true;
+      if (presence.add(user.id, socket.id)) broadcastPresence(data, true);
+      await recordPresence(user.id);
+
+      // Who is online right now in my organizations (sent once to this socket)
+      const peers = new Set<number>();
+      for (const orgId of data.orgIds) for (const m of await orgRepo.listMembers(orgId)) if (presence.isOnline(m.id)) peers.add(m.id);
+      socket.emit('presence:snapshot', { onlineUserIds: [...peers] });
+    } catch (err) {
+      logger.error('Socket setup failed', { message: (err as Error).message });
+      socket.disconnect(true);
+    }
   });
 
   setIo(io);

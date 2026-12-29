@@ -337,6 +337,21 @@ describe('Socket.IO: presence', () => {
     watcher.close();
   });
 
+  it('a tab that closes while the server is still setting it up does not leave the person online', async () => {
+    const watcher = await connect(manager);
+    const kabir = await demo.kabir();
+    // The client is "connected" as soon as the handshake is done; the server is still loading
+    // organizations, projects and conversations for this socket when the tab goes away.
+    for (let i = 0; i < 5; i++) (await connect(kabir)).close();
+    await settle(600);
+    const profile = (await manager.get(`${ORG}/team/7`)).body.member;
+    expect(profile.online).toBe(false);
+    const updates = watcher.seen.filter((r) => r.event === 'presence:update' && r.payload.userId === 7);
+    if (updates.length > 0) expect(updates[updates.length - 1].payload.online).toBe(false); // the last word is "offline"
+    expect(io.of('/').adapter.rooms.get('user:7')).toBeUndefined(); // no room keeps a socket that is gone
+    watcher.close();
+  });
+
   it('presence stays inside the organization', async () => {
     const other = await connect(outsider);
     const vikram = await demo.vikram();
