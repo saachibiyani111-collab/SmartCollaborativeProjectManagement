@@ -1,0 +1,14 @@
+{
+  "name": "smart-collaborative-pm-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser tests: they drive the built application in a real browser against its own test database.",
+  "type": "module",
+  "scripts": {
+    "test": "node run.mjs",
+    "browser": "playwright install chromium"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.0"
+  }
+}

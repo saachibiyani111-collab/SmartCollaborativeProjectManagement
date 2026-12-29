@@ -1,0 +1,35 @@
+================================================================================
+ PROJECT SUMMARY: SMART CAMPUS MANAGEMENT SYSTEM                              
+ Generated: 2026-10-05 23:31:24
+================================================================================
+
+Project ID:       #1
+Manager:          Priya Sharma
+Timeline:         2026-09-30 to 2026-11-14
+Status:           IN_PROGRESS
+Overall Progress: 0.0%
+Total Tasks:      8
+Completed Tasks:  0
+Overdue Tasks:    0
+
+--- PROJECT DESCRIPTION ---
+A collaborative campus automation portal featuring attendance, gradebook, and facility reservations.
+
+--- TEAM MEMBERS ---
+Aarav Patel, Meera Sen, Rohan Gupta, Vikram Singh
+
+--- TASK BREAKDOWN ---
+ID     | Title                          | Priority   | Status       | Progress   | Assignee          
+----------------------------------------------------------------------------------------------------
+7      | ML Grade Predictor Module      | High       | In Progress  | 20       % | Rohan Gupta       
+8      | Python Data Pipeline           | Medium     | In Progress  | 10       % | Rohan Gupta       
+1      | Database Design                | High       | Completed    | 100      % | Aarav Patel       
+6      | Cloud Deployment Architecture  | High       | Not Started  | 0        % | Unassigned        
+2      | Backend Development            | High       | In Progress  | 35       % | Aarav Patel       
+3      | Frontend UI Components         | Medium     | In Progress  | 50       % | Meera Sen         
+4      | API Integration and Testing    | High       | Not Started  | 0        % | Unassigned        
+5      | System Documentation           | Low        | Not Started  | 0        % | Unassigned        
+
+================================================================================
+ End of Report - Smart Collaborative Project Management System (Java OOP)
+================================================================================

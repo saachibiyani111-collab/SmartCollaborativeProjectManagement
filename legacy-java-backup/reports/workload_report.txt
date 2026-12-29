@@ -1,0 +1,17 @@
+================================================================================
+ TEAM WORKLOAD ANALYTICS                                                      
+ Generated: 2026-10-05 23:31:24
+================================================================================
+
+Member Name          | Availability | Active Tasks    | Workload %   | Classification 
+-----------------------------------------------------------------------------------------
+Aarav Patel          | Available    | 1               | 26.7       % | Low            
+Meera Sen            | Available    | 1               | 18.4       % | Low            
+Rohan Gupta          | Available    | 2               | 63.1       % | Moderate       
+Vikram Singh         | Available    | 0               | 0.0        % | Low            
+
+Workload Factors Considered: Task Volume, Priority Multiplier, Complexity, Remaining Hours, Deadline Urgency.
+
+================================================================================
+ End of Report - Smart Collaborative Project Management System (Java OOP)
+================================================================================

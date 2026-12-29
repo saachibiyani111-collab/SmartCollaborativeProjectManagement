@@ -1,0 +1,29 @@
+# secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# uploaded files (keep the folder, not its content)
+uploads/*
+!uploads/.gitkeep
+
+# test and tool output
+backend/.test-uploads/
+backend/.e2e-uploads/
+e2e/logs/
+e2e/screenshots/
+coverage/
+logs/
+*.log
+
+# editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,43 @@
+================================================================================
+ DEADLINE RISK & CRITICAL PATH ANALYSIS                                       
+ Generated: 2026-10-05 23:31:24
+================================================================================
+
+Risk Overview: High Risk: 2 | Medium Risk: 3 | Low Risk: 3
+
+[High Risk   | Score:  75.0] Task #7: ML Grade Predictor Module
+   Assignee: Rohan Gupta | Deadline: 2026-10-07 | Progress: 20%
+   Diagnosis: Critical deadline window (2 day(s) left) with only 20% progress completed. High priority elevates deliverable criticality.
+
+[High Risk   | Score:  70.0] Task #4: API Integration and Testing
+   Assignee: Unassigned | Deadline: 2026-10-20 | Progress: 0%
+   Diagnosis: High priority elevates deliverable criticality. Prerequisite task #2 ('Backend Development') is not yet completed. Task is unassigned.
+
+[Medium Risk | Score:  50.0] Task #5: System Documentation
+   Assignee: Unassigned | Deadline: 2026-10-25 | Progress: 0%
+   Diagnosis: Prerequisite task #4 ('API Integration and Testing') is not yet completed. Task is unassigned.
+
+[Medium Risk | Score:  45.0] Task #8: Python Data Pipeline
+   Assignee: Rohan Gupta | Deadline: 2026-10-09 | Progress: 10%
+   Diagnosis: Imminent deadline (4 days left) with low progress (10%).
+
+[Medium Risk | Score:  45.0] Task #6: Cloud Deployment Architecture
+   Assignee: Unassigned | Deadline: 2026-10-13 | Progress: 0%
+   Diagnosis: High priority elevates deliverable criticality. Task is unassigned.
+
+[Low Risk    | Score:  20.0] Task #2: Backend Development
+   Assignee: Aarav Patel | Deadline: 2026-10-15 | Progress: 35%
+   Diagnosis: High priority elevates deliverable criticality.
+
+[Low Risk    | Score:  10.0] Task #3: Frontend UI Components
+   Assignee: Meera Sen | Deadline: 2026-10-17 | Progress: 50%
+   Diagnosis: Progress (50%) is on track for deadline in 12 day(s).
+
+[Low Risk    | Score:   0.0] Task #1: Database Design
+   Assignee: Aarav Patel | Deadline: 2026-10-10 | Progress: 100%
+   Diagnosis: Task is completed.
+
+
+================================================================================
+ End of Report - Smart Collaborative Project Management System (Java OOP)
+================================================================================
